@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI Personality Quiz</title>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'GA_MEASUREMENT_ID'); // Replace with your GA ID
+    </script>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- html2canvas for saving results -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        /* Basic styling for the quiz */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        #intro-screen {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #intro-screen h1 {
+            color: #4a5568;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        #intro-screen p {
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        #start-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.6);
+        }
+
+        #quiz-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 2px solid #e0e6ff;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        #question-container {
+            margin-bottom: 30px;
+        }
+
+        #question {
+            font-size: 20px;
+            margin-bottom: 25px;
+            color: #2d3748;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        #options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: rgba(255,255,255,0.9);
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .option input[type="radio"] {
+            transform: scale(1.2);
+            accent-color: #667eea;
+        }
+
+        .option label {
+            cursor: pointer;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        #next-btn, #back-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+            margin: 10px;
+        }
+
+        #next-btn:hover, #back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.6);
+        }
+
+        #progress-bar {
+            width: 100%;
+            height: 25px;
+            background-color: rgba(255,255,255,0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 12px;
+        }
+
+        #progress-text {
+            text-align: center;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+
+        #result-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 2px solid #e0e6ff;
+            text-align: center;
+            color: #2d3748;
+        }
+
+        #mbti-type {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        #description {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #4a5568;
+        }
+
+        #detailed-info {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+        }
+
+        #images {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 25px 0;
+        }
+
+        #images img {
+            width: 220px;
+            height: 165px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 3px solid #e2e8f0;
+            transition: transform 0.3s ease;
+        }
+
+        #images img:hover {
+            transform: scale(1.05);
+        }
+
+        #blog-link {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        #blog-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(237,137,54,0.4);
+        }
+
+        #share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .share-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .share-btn.facebook { background: #1877f2; color: white; }
+        .share-btn.twitter { background: #1da1f2; color: white; }
+        .share-btn.instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: white; }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #save-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        #save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(72,187,120,0.4);
+        }
+
+        #restart-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(72,187,120,0.4);
+        }
+
+        #restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72,187,120,0.6);
+        }
+
+        #footer-links {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        #footer-links img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid #667eea;
+            margin-bottom: 15px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .cta-button.instagram {
+            background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            color: white;
+        }
+
+        .cta-button.instagram:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(240, 148, 51, 0.4);
+        }
+
+        .cta-button.blog {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
+            color: white;
+        }
+
+        .cta-button.blog:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .cta-button.feedback {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .cta-button.feedback:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            #quiz-container, #result-container { padding: 20px; }
+            #images { flex-direction: column; gap: 15px; }
+            #share-buttons { flex-direction: column; }
+            #detailed-info { padding: 15px; }
+            #mbti-type { font-size: 1.5em; }
+            .cta-button { min-width: 180px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="intro-screen">
+        <h1>Welcome to the MBTI Personality Quiz</h1>
+        <p>Discover your Myers-Briggs Type Indicator (MBTI) personality type with 40 carefully crafted questions. Answer honestly for the best results!</p>
+        <button id="start-btn">Start Quiz</button>
+    </div>
+    <div id="quiz-container" style="display:none;">
+        <h1>MBTI Personality Quiz</h1>
+        <div id="progress-text">Question 1 of 40</div>
+        <div id="progress-bar">
+            <div id="progress-fill"></div>
+        </div>
+        <div id="question-container">
+            <p id="question"></p>
+            <div id="options"></div>
+        </div>
+        <button id="back-btn" style="display:none;">Back</button>
+        <button id="next-btn" style="display:none;">Next</button>
+    </div>
+    <div id="result-container" style="display:none;">
+        <h2>Your MBTI Type: <span id="mbti-type"></span></h2>
+        <p id="description"></p>
+        <div id="detailed-info">
+            <h3>Key Traits:</h3>
+            <p id="traits"></p>
+            <h3>Career Suggestions:</h3>
+            <p id="careers"></p>
+        </div>
+        <div id="images"></div>
+        <p><a id="blog-link" href="#" target="_blank">Read more about your type</a></p>
+        <div id="share-buttons">
+            <button class="share-btn facebook" onclick="shareOnFacebook()">Share on Facebook</button>
+            <button class="share-btn twitter" onclick="shareOnTwitter()">Share on Twitter</button>
+            <button class="share-btn instagram" onclick="shareOnInstagram()">Share on Instagram</button>
+        </div>
+        <button id="save-btn" onclick="saveResult()">Save Result as Image</button>
+        <button id="restart-btn">Restart Quiz</button>
+        <div id="footer-links" style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e2e8f0;">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgK3wUjPxQ7t6kJTXu-xsNdJ72mXemIxiUtV7TQEuGdycvFqpWw83zHImlOE36dx0-pzONHilrMNAan6v1o4RlPprtpuArjk2DOSLzUSnYakdh2Xm5DOoSWh-CcRKqEKOPtTGdW6nfa95Kcwa39uLKd5saqHeabH36MC-RmGVcNx907SCfRXY7WctYZNL5X/w320-h320/ChatGPT%20Image%20May%2020,%202025,%2002_44_10%20PM.png" alt="Logo" style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid #667eea; margin-bottom: 15px;">
+            <div style="display: flex; flex-direction: column; gap: 15px; align-items: center;">
+                <a href="https://www.instagram.com/the.mental.climb/" target="_blank" class="cta-button instagram">Follow us on Instagram</a>
+                <a href="https://thementalclimb.blogspot.com/" target="_blank" class="cta-button blog">Visit our Blog</a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSfv8hlDaJz42H3Io4wHeCu4-KfaMUMC-gT9LzFhU7Bo5jd_5A/viewform?usp=publish-editor" target="_blank" class="cta-button feedback">Fill the Feedback Form & Let us know your result!</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Define the 16 MBTI types with descriptions, image links, and blog links
+        // Note: Replace these with your provided links
+        const types = {
+            'INTJ': {
+                name: 'The Architect',
+                description: 'Imaginative and strategic thinkers, with a plan for everything.',
+                traits: 'Independent, analytical, determined, curious, critical.',
+                careers: 'Scientist, engineer, programmer, researcher, strategist.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEhddMrGxQX-nvbSQ7Q59u-e_-BSZ5_SGXbbNnQ1p7UN-olagzDPoq8L3QYi2kCv_sBgaSwqPqPDdVKZQBIhwCcMwwAYXygQve4x9ef87YyuA2NfPwYVaYGpw8A1Wr7yZWtI-so9QDokkSwo3a1WB9tNnzHjHVGk8KzJGzkFvnMx640vRUC9qky_mjsWEQua', 'https://blogger.googleusercontent.com/img/a/AVvXsEj6TCd7mMmY4EYxfrUq0GIjbPF1zFCDLwQ8608Dvf8rzxdzeArZbsfquk52Flg45xJdFLMJ84Ials_t5Voya-ddsXvwJOfWq8PUYwsU_as3g1cX_-gXqvvheSVIWFP_WaTkRibiI6G_quBQgWE426SNRJh1r8hCiBhTAK2iFQCfCDxoGYjJ8k_pEFsN9i61'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/intj-explained-mastermind-kael-lyra.html'
+            },
+            'INTP': {
+                name: 'The Logician',
+                description: 'Innovative inventors with an unquenchable thirst for knowledge.',
+                traits: 'Analytical, curious, objective, independent, innovative.',
+                careers: 'Researcher, scientist, programmer, philosopher, engineer.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEiBDxzkx1HhtuywzKfuQn9LHbAALTRrHJHN48sKZy3oKw5ebnIsIbFgNW0ov-RbwdK6i3RzZADxiGQAx5EJj_QR6u1m5spOXxln2YLtdHdu353eA5x2QedU3Ee28YW8mlzCtn9TKw6vo3NicGcO3o2zp57DU19vnNMrLZgJ9zSh789DxD63xLnWJdLGQnN5', 'https://blogger.googleusercontent.com/img/a/AVvXsEhFm_wNiJnE_RwLZd9TKIlTHoS7fQjeZoF8ZDIjmx0xKHbI1YV_TRkgXhD_Jgq1ujcFy1Apctkez5wUxMbuSV87EMcsjq3gGs_ITd3-QAHRuWIfLFyd7j2bkPelqSuWezGpMhN328Q7h7WruXrma__sJ3vvbth9a5u2ILQpxoiUHf89rZXbYVZzU88gHajS'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/intp-explained-thinker-finn-mira.html'
+            },
+            'ENTJ': {
+                name: 'The Commander',
+                description: 'Bold, imaginative and strong-willed leaders.',
+                traits: 'Charismatic, confident, strategic, ambitious, decisive.',
+                careers: 'CEO, lawyer, manager, consultant, entrepreneur.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEgZ27NKmcI4NqiHpS8h4wYBKYeFi6Y1kef4eHnEekk2lwUjHS2pWj0AWxKBO3y6L0kOlF6j_7ciAKbz_B7KsICbtmOPyNfHHHWj9lkm6W0hF2iPLZrZjjtNrpacLLHY-huhXVg-ltfH2siRVPhRiym-kmBSgVx43Gg0taUmt5CJ9fVhSL_gzIsaMoxHf_kS', 'https://blogger.googleusercontent.com/img/a/AVvXsEiBnSKpPz8CkUeR1VsIdlJnCozT7tc1ux586koG9zDFk49DhIoy144NeBtwrMAHGj8iQB0EaITATy3kZUK7ELr8Fo3sYbYJs38vNLVzfSNtB7_oOn0AxC87iisQT_Yq04H-cB5mAkZq7GmQ2XoW-xDUVNr6-gotf264xnSjGwRSB6Eqe4IJqhPirRNf4PAK'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/entj-explained-commander-rex-zara.html'
+            },
+            'ENTP': {
+                name: 'The Debater',
+                description: 'Smart and curious thinkers who cannot resist an intellectual challenge.',
+                traits: 'Energetic, innovative, outgoing, clever, questioning.',
+                careers: 'Entrepreneur, inventor, marketer, consultant, journalist.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEi2MVwKOeTSuMjYSCq3npMScuvqn_BPEi-b34hkbcTtRZVsGNGc52Tfg0zYs_vo7nCpOjUzwozamDglQdcv6eJzSy_XflW_HLOlysfYXaUinpp-dG6y9Hh8H_a5uPXWwgSUTsL1QLd0S5gA6aR_dtGTlD3c__p6xlWp6J0CLrGtIXklvo85EQ7rcsiruLRl', 'https://blogger.googleusercontent.com/img/a/AVvXsEgZK_TIe4g7qnJlrYs9aEG2sVj2c7xBlgE-FnEa0oTTOv6TmDcC2TRcqUv5-S_VxjYlAG7fi4UOcwZXzLNOKTzfGn3rTckCAX627fHmQ9Elm-qAFpbOZ7S6dh9blWKzC-BbgfMJRZDepwAx_82373B0IaX60pC-RGoUz0UcSV91MnGBCIss26PVUqjH5gri'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/entp-explained-visionary-jax-vela.html'
+            },
+            'INFJ': {
+                name: 'The Advocate',
+                description: 'Quiet and mystical, yet very inspiring and tireless idealists.',
+                traits: 'Creative, insightful, principled, altruistic, private.',
+                careers: 'Counselor, writer, teacher, psychologist, artist.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEgDr77Qyt1uynB4F_wNhZNec2Fl8qbCohxuowOexlNZWEfdBvW5rFeNaEWhYue5sWtLWD-yzobMOyLvVyfj1Sq5nOIc_IR64ScImpIg7Yibd1qY-X4lS_8I-jYIVihLsW52fg8L1TlzNidmbV5tKqP_ilrCnW2R_lz5_kozcfeX2rox2orO3lDtOl0uGhWu', 'https://blogger.googleusercontent.com/img/a/AVvXsEg_7CQcd_5izO2NhhyP8HuEmh21NscgWuwKvudHzLNjzS0oFPtAsEpvLnDgwyRAqxDjKZo9FEY4gbjRb-a-4Vpvi6KVCcUO85XK1_prIoZvQyXdES--3-ZaBozifcO4WIjkIj2yaXavZ3sZFm10ywK0jamS6Dc14aqb5tdfIJyTxdEov4onTWjMVPwoBix-'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/infj-explained-advocate-orion-selene.html'
+            },
+            'INFP': {
+                name: 'The Mediator',
+                description: 'Poetic, kind and altruistic people, always eager to help a good cause.',
+                traits: 'Idealistic, loyal, adaptable, curious, compassionate.',
+                careers: 'Writer, artist, psychologist, teacher, social worker.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEjqA3LWzjJSi41vqYWw4FHUlkR0MTNvXyQgb443kbUUF22E8giDdP3DkwKc_UcKzMSC7KyzwrxcNL-NP3Kqv6lqqkXpEuzenHXbiU4djMhQ6q4stAz4UlocOqO-pKMTBQ0jOC2xZE3x_MlPB_nixDMrpnxDYuozgDUKS6Mwa0QoKxiVg4JN2tRAA1pd8UlC', 'https://blogger.googleusercontent.com/img/a/AVvXsEjgbUj8vYwPEtIAbcHbUotQu4YnX54Ud9koZuLkntsqWcZcPt-6JKU9otVXOIKRLF9GDQn0zq--M22kdT4zOIVqVJ1_TIw2KV5z3IRydSL3dQK2ZHvDCF7seGbnuKLcN82eSYlRHkHV-6-nFL80owxl7eiejDHptSHTS1uhh1GKrGTeTIyBeXouzEYAnOc1'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/infp-explained-mediator-arlo-elara.html'
+            },
+            'ENFJ': {
+                name: 'The Protagonist',
+                description: 'Charismatic and inspiring leaders, able to mesmerize their listeners.',
+                traits: 'Charismatic, altruistic, natural leader, empathetic, reliable.',
+                careers: 'Teacher, counselor, politician, HR manager, coach.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEjtf6mQ42Vqde-4oyv8qbv2HqeD_eUuRf5DWUMOut1hhRO2g7-O90ek8LUTCa_glkAgzYtxtxYCBWkJ-9VoqBSBPwXVDUZlZcud4qSSRA5lZ5Hyey47mSG0-jT-1yweAoVZddRPEcP-hpFD51acNrOx5wANeLj0HKucDUueINMII_fsB02WIutdtzGMXyRv', 'https://blogger.googleusercontent.com/img/a/AVvXsEjZmrX2k9RzZmKWKzMVan_VXToO5y1HxLUQHNETuEt7ns2gWhtKpvvGrYXatrMv-zEdqiv3A9hqfkjM5iInrVnMWyn_kDovB9jCdh-lIPwwbe59Mnpy4pzckk7SutIv28fJ6YCNRE1s_7Z8nD2eOyfTExzMRvCJOTebmMyAReVUTTTjiJpwGJ9En4RNL859'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/enfj-explained-protagonist-leo-nia.html'
+            },
+            'ENFP': {
+                name: 'The Campaigner',
+                description: 'Enthusiastic, creative and sociable free spirits.',
+                traits: 'Enthusiastic, creative, sociable, free-spirited, optimistic.',
+                careers: 'Actor, journalist, consultant, psychologist, entrepreneur.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEhnmytE4byfE1ccmQ_3kybJ2e3YNPf__aRKlkoBNMBTG0Qcejs3hrt-kw0pG-uAESv28BUsR5t_hhw1okyI1O9bLPyvLFXd9jueTa1E0jfHkPvgy5TsQEUDgwheWXgRH_ZnxQPiIj3qBNTzT6vsoN2TZLNG2oCYjlOFq8r20iDKDGk7lYrtlDPor-rZZK88', 'https://blogger.googleusercontent.com/img/a/AVvXsEjdr5NqC-l_qpbPYu6DATlL9ZdpjKoHn54hlf22Um5e_Yk1qoT7hJPFXAmXWinIUQNcpLYUi7zckz77o9Q7WMkEzEh0I82uQ3pTDStoFriEkXTbmpcewNfKl2vVpp5ow1F5tQRZ5G9fHJRt3twBapOX1VPp1RTeWYt60syEo3uW7rjAjoI7K_EQevs4n4w_'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/enfp-explained-campaigner-zane-luma.html'
+            },
+            'ISTJ': {
+                name: 'The Logistician',
+                description: 'Practical and fact-focused individuals, whose reliability cannot be doubted.',
+                traits: 'Responsible, practical, fact-minded, logical, reliable.',
+                careers: 'Accountant, engineer, administrator, librarian, doctor.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEj0bqpiBT1t20R3ufbal2YG2h3sMoAo-R6oNMTqh0GXQPahuyCON-wK3DOFejVOjzxGnf7uZLwFSgNm9USeleic0bF3ZhSCpLI8h-uuXJmzhByKPk6JEsgTuVcfQnjAdmQOUuVnbUE-zI1YEy7DZ1H_IEwHy1_kmU_FCCA0c4vAhSdt4KFp9GSpnoX41FDc', 'https://blogger.googleusercontent.com/img/a/AVvXsEiztyyFdtRVy3i9xRp5b0aIDgoVpbeaKzhmI7EMhnJwIy5RlkR90RDou7AnVQjYGS9HYewqe4E3Lo1R3LWkngRuq9Z4l6NYnla9aembkLZxfFOjNzPtGdvIs6GN4L1SLr3DCEi7CP0XlQ2NWdIndeGm-uxk683q-mvO7GLb2gQdQ3z71HC_fEtdggkLcGiS'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/istj-explained-logistician-hank-ada.html'
+            },
+            'ISFJ': {
+                name: 'The Defender',
+                description: 'Very dedicated and warm protectors, always ready to defend their loved ones.',
+                traits: 'Altruistic, responsible, practical, warm, reliable.',
+                careers: 'Nurse, teacher, librarian, counselor, social worker.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEgDr77Qyt1uynB4F_wNhZNec2Fl8qbCohxuowOexlNZWEfdBvW5rFeNaEWhYue5sWtLWD-yzobMOyLvVyfj1Sq5nOIc_IR64ScImpIg7Yibd1qY-X4lS_8I-jYIVihLsW52fg8L1TlzNidmbV5tKqP_ilrCnW2R_lz5_kozcfeX2rox2orO3lDtOl0uGhWu', 'https://blogger.googleusercontent.com/img/a/AVvXsEg_7CQcd_5izO2NhhyP8HuEmh21NscgWuwKvudHzLNjzS0oFPtAsEpvLnDgwyRAqxDjKZo9FEY4gbjRb-a-4Vpvi6KVCcUO85XK1_prIoZvQyXdES--3-ZaBozifcO4WIjkIj2yaXavZ3sZFm10ywK0jamS6Dc14aqb5tdfIJyTxdEov4onTWjMVPwoBix-'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/isfj-explained-defenders-owen-may.html'
+            },
+            'ESTJ': {
+                name: 'The Executive',
+                description: 'Excellent administrators, unsurpassed at managing things or people.',
+                traits: 'Organized, realistic, logical, hardworking, traditional.',
+                careers: 'Manager, administrator, judge, teacher, banker.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEhGxr7IagkHxgThToLIZ79cuHP_3JTNnx8RCSehzC5VaVmNCu01uTDjpek_8UxJP1uou41zpw74RCnh4AHAu0ZhPb6Yf_ubhiDp-7m32_kJlIxtX2s-woARcISqEnvdIYLCBGu0jZCOjis7zKT5oQg3HgiocUPmG0mdj4D5yVOgCof8EycXEP6kY1QTPeeq', 'https://blogger.googleusercontent.com/img/a/AVvXsEjZ_ZHWtJteqH8MRdITj8Yu0drtw8V4M_tizS2G7i-Z-yYA8h_zEGEmXy6Hqp8GbLgjz4oRN0sgCD5f4nKrwSONOJVA59N1ceC9SiVPLMkEryv5frY0sDFx36z4c1ZZzxqvcQE3tLyKrMbTezVRh0-o540YixpUD1D6U6TmD6YqXcMdxUHlmgEoexkX1kvG'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/estj-explained-executive-victor-tessa.html'
+            },
+            'ESFJ': {
+                name: 'The Consul',
+                description: 'Extraordinarily caring, social and popular people.',
+                traits: 'Outgoing, friendly, conscientious, organized, practical.',
+                careers: 'Teacher, nurse, social worker, office manager, counselor.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEi0uEGPJXjanPoSTPKownATo6LXU2EIAoa3f2Pl0QQQWlH2JXOTYMmzcaBRzh8NCjploXNUVvUZn1E0pyCbv15C8DZ_ouGB-DTbhY1ogvdj5Bswo9QF4wzA6_getwMbt8eJzMI3NLZ0qJ7OIU2zHPIK3GOAUuEOd_Qw8wjDB6labXjZ5EXladrlI7TOInuL', 'https://blogger.googleusercontent.com/img/a/AVvXsEiW2vunCxEh6iaHXR0KVSEkS3XuqFpnDFSACryTNebDtSESLEOmtxsHKV_RsUEJTkAEQIBkdgWo-d8BXoYXXm36VnNPj0KnojB2EdgBfANhJJw38sWnsWa_hC6XDP5S45Rfy5zNiZUr2JW2kSmnXWM3N_lFvIOlQB_v_3unJX8ki59JQTAQrKLu2UU6aBMY'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/esfj-explained-consul-mason-clara.html'
+            },
+            'ISTP': {
+                name: 'The Virtuoso',
+                description: 'Bold and practical experimenters, masters of all kinds of tools.',
+                traits: 'Bold, practical, direct, adaptable, resourceful.',
+                careers: 'Mechanic, engineer, pilot, athlete, technician.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEh16J73s_Md7wpJDKgmyp76V5mUSMNiKWy0u_2JKupQcT3y2lavyUt_b6CfiOB8ONkVyVoeiE2CyVfGtqvaOoHstU0f9Jivr2aJN1Ly2p1voGjXHCNNqGK5k-4xJUexrjPqvDdzMfo4SvasMGeyLsuO5Jc-kIl5xP95AEtJy8UrwPGM9az5XPpU3knYPiLl', 'https://blogger.googleusercontent.com/img/a/AVvXsEjE2jdfTgHls5_vHJ4j-b_37V7o_snelIDqOTu56nq4beBcuLdsNg3khUADVx3_aoZvdhMBelVx9NyQe_DS3GbflikHHY2beBKbrGY60ojBReb-PPekSlxik7RvANUq2OxQOD8l8mVXUwGJNmwbHPSsKiO8vunwk4j5rdrL_q4zirXeFFL3Y9KDJmwvRwcT'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/istp-explained-virtuoso-axel-tia.html'
+            },
+            'ISFP': {
+                name: 'The Adventurer',
+                description: 'Flexible and charming artists, always ready to explore new things.',
+                traits: 'Charming, sensitive, artistic, curious, flexible.',
+                careers: 'Artist, designer, musician, writer, therapist.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEg3Avf8U7KOCcRyLMmPe4nNMoiyDQnPPR16onIcGfIp_BBxTz3AW5Tq25IiNc5hfiJupt7nEavFbzWrEelV9NJBHJ6vA4-22d5BM784rIhaBFx56BHKxjVdBeevZ-B2iAjCyqA0PSo9gLop-9jTMzt7Z44HMUg5AVwIeTQf20ew4cEO8k6-UxpVsm6h4wp9', 'https://blogger.googleusercontent.com/img/a/AVvXsEiyADwAnAyNTd8T1Wt1Ga4PI0m74FuauXuRPOqN4jlvSzwJ2Sc93WKbuSO0xjALqlYknaj-Mjvr7Bg34pTezo31F6m1LogAVg3Si4A1J5FWXwvHjjU0rN15c02EUr6aa8ds7yg9V9g9J-8AnZq-QsosghE_APoxRfPU1rgNdhSt5hAUe9ILAYLFYWI1-25K'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/isfp-explained-adventurer-cyro-isla.html'
+            },
+            'ESTP': {
+                name: 'The Entrepreneur',
+                description: 'Smart, energetic and perceptive people, who truly enjoy living on the edge.',
+                traits: 'Energetic, perceptive, direct, social, practical.',
+                careers: 'Salesperson, entrepreneur, athlete, actor, emergency responder.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEiX5djEu04Qo9J9excYCYM9rviiH_ogyOnuCNkq40q1zWD9j3-O7tVM6cyk8SDkav5ThvUMZPyBqSpzAhqxGyCv3rVKRVSpg6oirQdU1Sh3dwny4yoMINwnCko5ZVfF4Y4U_Aq2fwRp9vXwC_mjmpKzMojLOoeRo3vvHkmmutM5h1fbqEeQTA_-Afh0L6nC', 'https://blogger.googleusercontent.com/img/a/AVvXsEjp3QOlMSlTHm2wYVKt4wiEnUcdwMPhg5UHQ3kdb5rTulrE5VhwM9R1kv7GzRsOtoFjw1Sk_cKdK-coEytrAn5dIdHFfJS2R-5vdBmk5gmtsMWJgJO4cPlGOrVJxJ0XVZMfzURTgVqMKNGEBXgd-bQO9ZVHOQ6gDq0r-daqHh34wu1I2adxN6JvBlwzaQF1'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/estp-explained-entreprenuer-bob-kira.html'
+            },
+            'ESFP': {
+                name: 'The Entertainer',
+                description: 'Spontaneous, energetic and enthusiastic people.',
+                traits: 'Outgoing, friendly, accepting, enthusiastic, spontaneous.',
+                careers: 'Actor, artist, consultant, photographer, event planner.',
+                images: ['https://blogger.googleusercontent.com/img/a/AVvXsEhyfflU1Giunr3qH8va1_T3QlQHVPJw5Mu1yJBdadCw0yF1VGUtRO1dGHshrFgSMQPn5dfwGN4EF1d8UGYcqABca44rt7KKlKJEmNxcpdX3ooRMp2kYAh9Bz0HC5984ZWsoDdEQGl4ifGIm0pddf7Rmggt8JOl9CqW5inRLvhz3BKtFOoBJLEe0sKSoFSkm', 'https://blogger.googleusercontent.com/img/a/AVvXsEgEEkH8S1kGoj0pbzPoCa9HPT7OXCZL6qKXuI7CpyHGlEF_Rwxabrszxtvzn1FuQ1rWQg1cCjSuv0RCZeki4PQmrLq50UZPrOUV3katL-7jlD8084wEYsa5c-VSq4cQ3_75S1HH-1NWzwiqNp6KG8FWjGzUnwsJirMvyHO0BBjk55onQ7UEWqN-gqR9ZHbu'],
+                blog: 'https://thementalclimb.blogspot.com/2025/12/esfp-explained-entertainer-rio-eva.html'
+            }
+        };
+
+        // Define questions: each with text and the dichotomy it affects
+        const questions = [
+            // E/I questions
+            { text: "I enjoy being around large groups of people.", dichotomy: 'E' },
+            { text: "I feel energized after social interactions.", dichotomy: 'E' },
+            { text: "I prefer working in teams rather than alone.", dichotomy: 'E' },
+            { text: "I am comfortable starting conversations with strangers.", dichotomy: 'E' },
+            { text: "I like to share my thoughts and ideas openly.", dichotomy: 'E' },
+            { text: "I thrive in busy, stimulating environments.", dichotomy: 'E' },
+            { text: "I prefer face-to-face communication over written.", dichotomy: 'E' },
+            { text: "I am outgoing and sociable.", dichotomy: 'E' },
+            { text: "I often initiate social gatherings.", dichotomy: 'E' },
+            { text: "I find it easy to make new friends.", dichotomy: 'E' },
+            // S/N questions
+            { text: "I focus on facts and details rather than possibilities.", dichotomy: 'S' },
+            { text: "I prefer practical solutions over theoretical ones.", dichotomy: 'S' },
+            { text: "I trust experience more than intuition.", dichotomy: 'S' },
+            { text: "I like to follow established procedures.", dichotomy: 'S' },
+            { text: "I am realistic and down-to-earth.", dichotomy: 'S' },
+            { text: "I prefer concrete information over abstract concepts.", dichotomy: 'S' },
+            { text: "I rely on my five senses to understand the world.", dichotomy: 'S' },
+            { text: "I pay attention to the present moment rather than future possibilities.", dichotomy: 'S' },
+            { text: "I prefer step-by-step instructions.", dichotomy: 'S' },
+            { text: "I am comfortable with routine and predictability.", dichotomy: 'S' },
+            // T/F questions
+            { text: "I make decisions based on logic rather than emotions.", dichotomy: 'T' },
+            { text: "I value fairness and justice over harmony.", dichotomy: 'T' },
+            { text: "I am critical and analytical in my thinking.", dichotomy: 'T' },
+            { text: "I prefer objective truths over personal values.", dichotomy: 'T' },
+            { text: "I am straightforward and direct in communication.", dichotomy: 'T' },
+            { text: "I prioritize efficiency over people's feelings.", dichotomy: 'T' },
+            { text: "I enjoy debating and arguing points.", dichotomy: 'T' },
+            { text: "I am more interested in 'what' than 'why'.", dichotomy: 'T' },
+            { text: "I base my opinions on evidence rather than feelings.", dichotomy: 'T' },
+            { text: "I prefer to solve problems logically.", dichotomy: 'T' },
+            // J/P questions
+            { text: "I prefer to have plans and schedules.", dichotomy: 'J' },
+            { text: "I like to finish tasks before starting new ones.", dichotomy: 'J' },
+            { text: "I am organized and methodical.", dichotomy: 'J' },
+            { text: "I feel stressed without a clear structure.", dichotomy: 'J' },
+            { text: "I prefer deadlines and routines.", dichotomy: 'J' },
+            { text: "I am punctual and reliable.", dichotomy: 'J' },
+            { text: "I like to make lists and check them off.", dichotomy: 'J' },
+            { text: "I plan my day in advance.", dichotomy: 'J' },
+            { text: "I dislike last-minute changes.", dichotomy: 'J' },
+            { text: "I keep my workspace tidy and organized.", dichotomy: 'J' }
+        ];
+
+        // Variables to track quiz state
+        let currentQuestion = 0;
+        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        let selectedValue = null;
+        let answers = new Array(questions.length).fill(null); // Store answers for back navigation
+
+        // Get DOM elements
+        const introScreen = document.getElementById('intro-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result-container');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const nextBtn = document.getElementById('next-btn');
+        const backBtn = document.getElementById('back-btn');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const mbtiTypeEl = document.getElementById('mbti-type');
+        const descriptionEl = document.getElementById('description');
+        const traitsEl = document.getElementById('traits');
+        const careersEl = document.getElementById('careers');
+        const imagesEl = document.getElementById('images');
+        const blogLinkEl = document.getElementById('blog-link');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Function to start quiz
+        function startQuiz() {
+            introScreen.style.display = 'none';
+            quizContainer.style.display = 'block';
+            loadQuestion();
+        }
+
+        // Function to load the current question
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            questionEl.textContent = q.text;
+            optionsEl.innerHTML = ''; // Clear previous options
+            // Create radio buttons for Strongly Disagree to Strongly Agree (1-5)
+            const labels = ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree'];
+            labels.forEach((label, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.setAttribute('role', 'radio');
+                optionDiv.setAttribute('aria-checked', answers[currentQuestion] === index + 1 ? 'true' : 'false');
+                optionDiv.tabIndex = 0;
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'answer';
+                radio.value = index + 1;
+                radio.id = `option${index}`;
+                radio.checked = answers[currentQuestion] === index + 1;
+                const labelEl = document.createElement('label');
+                labelEl.htmlFor = `option${index}`;
+                labelEl.textContent = label;
+                optionDiv.appendChild(radio);
+                optionDiv.appendChild(labelEl);
+                optionDiv.addEventListener('click', () => selectOption(index + 1));
+                optionDiv.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        selectOption(index + 1);
+                    }
+                });
+                optionsEl.appendChild(optionDiv);
+            });
+            selectedValue = answers[currentQuestion];
+            backBtn.style.display = currentQuestion > 0 ? 'inline-block' : 'none';
+            nextBtn.style.display = selectedValue ? 'inline-block' : 'none';
+            updateProgress();
+        }
+
+        // Function to select an option
+        function selectOption(value) {
+            selectedValue = parseInt(value);
+            answers[currentQuestion] = selectedValue;
+            nextBtn.style.display = 'inline-block';
+            // Update ARIA
+            document.querySelectorAll('.option').forEach((opt, idx) => {
+                opt.setAttribute('aria-checked', idx + 1 === selectedValue ? 'true' : 'false');
+            });
+        }
+
+        // Function to update the progress bar
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+        }
+
+        // Function to handle next question
+        function nextQuestion() {
+            if (selectedValue) {
+                const q = questions[currentQuestion];
+                scores[q.dichotomy] += parseInt(selectedValue);
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }
+        }
+
+        // Function to handle back question
+        function backQuestion() {
+            if (currentQuestion > 0) {
+                // Subtract previous scores
+                const q = questions[currentQuestion];
+                scores[q.dichotomy] -= parseInt(answers[currentQuestion]);
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        // Helper function to get opposite dichotomy
+        function getOpposite(dichotomy) {
+            const opposites = { E: 'I', I: 'E', S: 'N', N: 'S', T: 'F', F: 'T', J: 'P', P: 'J' };
+            return opposites[dichotomy];
+        }
+
+        // Function to show the result
+        function showResult() {
+            quizContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+
+            // Function to get dimension letter and strength
+            function getDimension(sum, favored, opposite) {
+                if (sum >= 41) return { letter: favored, strength: 'Strong' };
+                if (sum >= 31) return { letter: favored, strength: 'Moderate' };
+                if (sum >= 21) return { letter: favored, strength: 'Slight' };
+                return { letter: opposite, strength: 'Opposite' };
+            }
+
+            const eDim = getDimension(scores.E, 'E', 'I');
+            const sDim = getDimension(scores.S, 'S', 'N');
+            const tDim = getDimension(scores.T, 'T', 'F');
+            const jDim = getDimension(scores.J, 'J', 'P');
+
+            const type = eDim.letter + sDim.letter + tDim.letter + jDim.letter;
+            const typeData = types[type];
+            mbtiTypeEl.textContent = type + ' - ' + typeData.name;
+            descriptionEl.textContent = typeData.description;
+            traitsEl.textContent = typeData.traits;
+            careersEl.textContent = typeData.careers;
+            imagesEl.innerHTML = typeData.images.map(img => `<img src="${img}" alt="${type} image">`).join('');
+            blogLinkEl.href = typeData.blog;
+
+            // Add preference strengths to description
+            const strengths = `Preference strengths: E/I: ${eDim.strength}, S/N: ${sDim.strength}, T/F: ${tDim.strength}, J/P: ${jDim.strength}`;
+            descriptionEl.textContent += '\n\n' + strengths;
+
+            // Confetti effect
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+            // GA event
+            gtag('event', 'quiz_completed', {
+                'event_category': 'engagement',
+                'event_label': type
+            });
+        }
+
+        // Function to share on social media
+        function shareOnFacebook() {
+            // Recalculate type
+            function getDimension(sum, favored, opposite) {
+                if (sum >= 41) return { letter: favored, strength: 'Strong' };
+                if (sum >= 31) return { letter: favored, strength: 'Moderate' };
+                if (sum >= 21) return { letter: favored, strength: 'Slight' };
+                return { letter: opposite, strength: 'Opposite' };
+            }
+            const eDim = getDimension(scores.E, 'E', 'I');
+            const sDim = getDimension(scores.S, 'S', 'N');
+            const tDim = getDimension(scores.T, 'T', 'F');
+            const jDim = getDimension(scores.J, 'J', 'P');
+            const type = eDim.letter + sDim.letter + tDim.letter + jDim.letter;
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent(`I got ${type} on the MBTI Quiz! Take it here: `);
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, '_blank');
+        }
+
+        function shareOnTwitter() {
+            // Recalculate type
+            function getDimension(sum, favored, opposite) {
+                if (sum >= 41) return { letter: favored, strength: 'Strong' };
+                if (sum >= 31) return { letter: favored, strength: 'Moderate' };
+                if (sum >= 21) return { letter: favored, strength: 'Slight' };
+                return { letter: opposite, strength: 'Opposite' };
+            }
+            const eDim = getDimension(scores.E, 'E', 'I');
+            const sDim = getDimension(scores.S, 'S', 'N');
+            const tDim = getDimension(scores.T, 'T', 'F');
+            const jDim = getDimension(scores.J, 'J', 'P');
+            const type = eDim.letter + sDim.letter + tDim.letter + jDim.letter;
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent(`I got ${type} on the MBTI Quiz! #MBTI`);
+            window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+        }
+
+        function shareOnInstagram() {
+            // Recalculate type
+            function getDimension(sum, favored, opposite) {
+                if (sum >= 41) return { letter: favored, strength: 'Strong' };
+                if (sum >= 31) return { letter: favored, strength: 'Moderate' };
+                if (sum >= 21) return { letter: favored, strength: 'Slight' };
+                return { letter: opposite, strength: 'Opposite' };
+            }
+            const eDim = getDimension(scores.E, 'E', 'I');
+            const sDim = getDimension(scores.S, 'S', 'N');
+            const tDim = getDimension(scores.T, 'T', 'F');
+            const jDim = getDimension(scores.J, 'J', 'P');
+            const type = eDim.letter + sDim.letter + tDim.letter + jDim.letter;
+            const text = `I got ${type} on the MBTI Quiz! Take it here: ${window.location.href}`;
+            navigator.clipboard.writeText(text).then(() => alert('Link copied to clipboard! Share on Instagram.'));
+        }
+
+        // Function to save result as image
+        function saveResult() {
+            html2canvas(resultContainer, { useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'mbti-result.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        // Function to restart the quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            answers = new Array(questions.length).fill(null);
+            selectedValue = null;
+            introScreen.style.display = 'block';
+            resultContainer.style.display = 'none';
+        }
+
+        // Event listeners
+        document.getElementById('start-btn').addEventListener('click', startQuiz);
+        optionsEl.addEventListener('change', (e) => {
+            if (e.target.type === 'radio') {
+                selectOption(e.target.value);
+            }
+        });
+        nextBtn.addEventListener('click', nextQuestion);
+        backBtn.addEventListener('click', backQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Initialize
+        // Intro screen is shown by default
+    </script>
+</body>
+</html>
